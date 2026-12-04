@@ -1,5 +1,8 @@
 { config, lib, pkgs, ... }:
 
+let
+  dotfiles = toString ../../.;
+in
 {
   programs.zsh = {
     enable = true;
@@ -48,7 +51,7 @@
       ''
         HISTFILE="${config.xdg.dataHome}/zsh/history"
 
-        source "${toString ../../zsh/p10k.zsh}"
+        source "${dotfiles}/zsh/p10k.zsh"
       ''
     ];
   };

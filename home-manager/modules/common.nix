@@ -1,5 +1,8 @@
 { config, lib, pkgs, ... }:
 
+let
+  dotfiles = toString ../../.;
+in
 {
   imports = [
     ./nvim.nix
@@ -34,7 +37,7 @@
   };
 
   home.file.".vim/vimrc".source =
-    config.lib.file.mkOutOfStoreSymlink (toString ../../vim/vimrc.vim);
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/vim/vimrc.vim";
 
   home.packages = with pkgs; [
     bat

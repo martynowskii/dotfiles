@@ -1,5 +1,8 @@
 { config, pkgs, ... }:
 
+let
+  dotfiles = toString ../../.;
+in
 {
   home.pointerCursor = {
     name = "Simp1e-Breeze-Dark";
@@ -10,5 +13,5 @@
   };
 
   xdg.configFile."niri".source =
-    config.lib.file.mkOutOfStoreSymlink (toString ../../niri);
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/niri";
 }

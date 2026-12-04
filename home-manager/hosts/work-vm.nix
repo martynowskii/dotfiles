@@ -5,6 +5,5 @@
 
   home.sessionVariables = {
     HM_CONFIG = toString ./work-vm.nix;
-    DOTFILES_NVIM_OSC52 = "1";
   };
 }

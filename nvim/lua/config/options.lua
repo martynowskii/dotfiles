@@ -47,19 +47,13 @@ opt.timeoutlen = 500
 -- Буфер обмена
 opt.clipboard = "unnamedplus"
 
--- На удалённой VM yank идёт через терминал. Вставка из системного
--- буфера выполняется средствами терминала, а p читает безымянный регистр.
-if vim.env.DOTFILES_NVIM_OSC52 == "1" then
+-- В SSH-сессии используем буфер обмена терминала через OSC 52.
+if (vim.env.SSH_CONNECTION or "") ~= "" then
     local osc52 = require("vim.ui.clipboard.osc52")
-
-    local function paste_from_unnamed()
-        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
-    end
-
     vim.g.clipboard = {
         name = "OSC 52",
         copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
-        paste = { ["+"] = paste_from_unnamed, ["*"] = paste_from_unnamed },
+        paste = { ["+"] = osc52.paste("+"), ["*"] = osc52.paste("*") },
     }
 end
 

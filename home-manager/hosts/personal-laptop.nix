@@ -1,5 +1,8 @@
 { lib, pkgs, ... }:
 
+let
+  dotfiles = toString ../../.;
+in
 {
   imports = [
     ../modules/common.nix
@@ -13,13 +16,12 @@
 
   home.sessionVariables = {
     HM_CONFIG = toString ./personal-laptop.nix;
-    DOTFILES_NVIM_OSC52 = "1";
     DOTFILES_ARCADIA_GITSIGNS = "/home/martynovsky/arcadia/contrib/tier1/gitsigns.arc.nvim";
   };
 
   programs.zsh.shellAliases.nrs = "sudo nixos-rebuild switch";
   programs.zsh.initContent = ''
-    source "${toString ../../zsh/yandex.zsh}"
+    source "${dotfiles}/zsh/yandex.zsh"
 
     if [ -S "$HOME/.ssh/ssh_auth_sock" ]; then
       export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
