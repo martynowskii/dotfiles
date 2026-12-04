@@ -1,32 +1,30 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
-let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
-in
 {
   imports = [
-    ./modules/foot.nix
-    ./modules/niri.nix
-    ./modules/nvim.nix
-    ./modules/zsh.nix
+    ../modules/common.nix
+    ../modules/foot.nix
+    ../modules/niri.nix
   ];
 
   home.username = "arthr";
   home.homeDirectory = "/home/arthr";
   home.stateVersion = "26.05";
 
-  programs.home-manager.enable = true;
-
   home.sessionVariables = {
-    EDITOR = "nvim";
-    VISUAL = "nvim";
-    PAGER = "less -R";
+    HM_CONFIG = toString ./personal-laptop.nix;
+    DOTFILES_NVIM_OSC52 = "1";
+    DOTFILES_ARCADIA_GITSIGNS = "/home/martynovsky/arcadia/contrib/tier1/gitsigns.arc.nvim";
   };
 
-  home.sessionPath = [
-    "$HOME/.local/bin"
-    "$HOME/bin"
-  ];
+  programs.zsh.shellAliases.nrs = "sudo nixos-rebuild switch";
+  programs.zsh.initContent = ''
+    source "${toString ../../zsh/yandex.zsh}"
+
+    if [ -S "$HOME/.ssh/ssh_auth_sock" ]; then
+      export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
+    fi
+  '';
 
   programs.chromium = {
     enable = true;
@@ -35,35 +33,17 @@ in
     ];
   };
 
-  programs.tmux = {
-    enable = true;
-    keyMode = "vi";
-    escapeTime = 10;
-  };
-
-  programs.fzf = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-
-  home.file.".vim/vimrc".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/vim/vimrc.vim";
-
   nixpkgs.config.allowUnfreePredicate = pkg:
     builtins.elem (lib.getName pkg) [
       "claude-code"
     ];
 
-
   home.packages = with pkgs; [
-    bat
     claude-code
     gcc
     gnumake
     python314
     telegram-desktop
-    tree
-    unzip
     vim-full
   ];
 }

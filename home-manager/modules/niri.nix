@@ -1,8 +1,5 @@
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
-let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
-in
 {
   home.pointerCursor = {
     name = "Simp1e-Breeze-Dark";
@@ -13,5 +10,5 @@ in
   };
 
   xdg.configFile."niri".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/niri";
+    config.lib.file.mkOutOfStoreSymlink (toString ../../niri);
 }
