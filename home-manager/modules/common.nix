@@ -1,19 +1,16 @@
 { config, lib, pkgs, ... }:
 
 let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
+  dotfiles = toString ../../.;
 in
 {
   imports = [
-    ./modules/foot.nix
-    ./modules/niri.nix
-    ./modules/nvim.nix
-    ./modules/zsh.nix
+    ./nvim.nix
+    ./zsh.nix
   ];
 
-  home.username = "arthr";
-  home.homeDirectory = "/home/arthr";
-  home.stateVersion = "26.05";
+  home.username = lib.mkDefault (builtins.getEnv "USER");
+  home.homeDirectory = lib.mkDefault (builtins.getEnv "HOME");
 
   programs.home-manager.enable = true;
 
@@ -27,13 +24,6 @@ in
     "$HOME/.local/bin"
     "$HOME/bin"
   ];
-
-  programs.chromium = {
-    enable = true;
-    commandLineArgs = [
-      "--ozone-platform=wayland"
-    ];
-  };
 
   programs.tmux = {
     enable = true;
@@ -49,21 +39,9 @@ in
   home.file.".vim/vimrc".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/vim/vimrc.vim";
 
-  nixpkgs.config.allowUnfreePredicate = pkg:
-    builtins.elem (lib.getName pkg) [
-      "claude-code"
-    ];
-
-
   home.packages = with pkgs; [
     bat
-    claude-code
-    gcc
-    gnumake
-    python314
-    telegram-desktop
     tree
     unzip
-    vim-full
   ];
 }

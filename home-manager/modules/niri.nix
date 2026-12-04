@@ -1,7 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
+  dotfiles = toString ../../.;
 in
 {
   home.pointerCursor = {

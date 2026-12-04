@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
+  dotfiles = toString ../../.;
 in
 {
   programs.zsh = {
@@ -21,8 +21,7 @@ in
         # "sudo"                       # ESC ESC — префикс sudo к последней команде
         # "extract"                    # x archive.tar.gz — любой формат
         "colored-man-pages"
-        "command-not-found"
-      ];
+      ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "command-not-found" ];
     };
 
     history = {
@@ -31,10 +30,9 @@ in
       ignoreDups = true;
     };
 
-    shellAliases = {
-      hms = "HOME_MANAGER_BACKUP_EXT=backup HOME_MANAGER_BACKUP_OVERWRITE=1 home-manager switch";
-      nrs = "sudo nixos-rebuild switch";
-    };
+    shellAliases.hms = ''
+      HOME_MANAGER_BACKUP_EXT=backup HOME_MANAGER_BACKUP_OVERWRITE=1 home-manager -f "''${HM_CONFIG:?HM_CONFIG is unset. Open a new Zsh session.}" switch
+    '';
 
     plugins = [
       {
@@ -53,14 +51,8 @@ in
       ''
         HISTFILE="${config.xdg.dataHome}/zsh/history"
 
-        source ${dotfiles}/zsh/p10k.zsh
-        source ${dotfiles}/zsh/yandex.zsh
-
-        if [ -S "$HOME/.ssh/ssh_auth_sock" ]; then
-          export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
-        fi
+        source "${dotfiles}/zsh/p10k.zsh"
       ''
     ];
   };
 }
-

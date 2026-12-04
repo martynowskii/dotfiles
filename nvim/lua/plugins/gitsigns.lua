@@ -1,9 +1,9 @@
 local uv = vim.uv or vim.loop
-local gitsigns_dir = "/home/martynovsky/arcadia/contrib/tier1/gitsigns.arc.nvim"
+local gitsigns_dir = vim.env.DOTFILES_ARCADIA_GITSIGNS
 
 local spec
 
-if uv.fs_stat(gitsigns_dir) then
+if gitsigns_dir and uv.fs_stat(gitsigns_dir) then
     spec = {
         dir = gitsigns_dir,
         name = "gitsigns.nvim",

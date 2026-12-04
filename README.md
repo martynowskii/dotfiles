@@ -1,53 +1,46 @@
 # dotfiles
 
-### 1. Клонировать репозиторий
+Репозиторий с пользовательскими конфигурациями Home Manager без flakes.
+Каталог `nixos/` содержит системную конфигурацию личного ноутбука.
 
-```bash
-git clone git@github.com:martynowskii/dotfiles.git ~/dotfiles
+## Профили
+
+| Машина | Профиль |
+| --- | --- |
+| Личный ноутбук с NixOS | `personal-laptop` |
+| Личная VM | `personal-vm` |
+| Рабочий Mac | `work-laptop` |
+| Рабочая Ubuntu-VM | `work-vm` |
+
+У профилей общий набор утилит и настроек в `home-manager/modules/common.nix`.
+Новые профили по умолчанию берут имя пользователя и домашний каталог из
+`USER` и `HOME`. Запускай Home Manager под своим пользователем.
+Если Home Manager уже использовался на новой машине, перенеси в её профиль
+текущее значение `home.stateVersion`.
+
+## Первое применение
+
+Установи Nix и standalone Home Manager с совместимым каналом nixpkgs.
+Настрой SSH-доступ к приватному репозиторию, затем клонируй его:
+
+```sh
+git clone git@github.com:martynowskii/dotfiles.git ~/Documents/dotfiles
+cd ~/Documents/dotfiles
 ```
 
-Используется SSH — доступ должен быть уже настроен через `~/.ssh/config`.
+Команда ниже применяет профиль рабочего Mac. Подставь имя своей машины из
+таблицы. На личном ноутбуке, если старый локальный `home.nix` ссылался на
+`home-manager/home.nix` из репозитория, первое применение выполни с
+`-f ./home-manager/hosts/personal-laptop.nix`. Если Home Manager сообщит о конфликте с существующим файлом,
+сохрани этот файл перед повторным запуском.
 
-### 2. Создать `~/.config`, если его ещё нет
-
-```bash
-mkdir -p ~/.config
+```sh
+home-manager -f ./home-manager/hosts/work-laptop.nix switch
 ```
 
-### 3. Слинковать nvim
+Открой новый сеанс Zsh. Профиль задаёт `HM_CONFIG`, поэтому затем достаточно
+выполнить `hms` из любого каталога. Для обновления сначала выполни `git pull`
+в репозитории. `hms` собирает и применяет конфигурацию за один запуск.
 
-```bash
-ln -s ~/dotfiles/nvim ~/.config/nvim
-```
-
-Если там уже что-то есть — сначала уберите с дороги:
-
-```bash
-mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
-ln -s ~/dotfiles/nvim ~/.config/nvim
-```
-
-### 4. Слинковать zsh
-
-Зависит от того, как организован конфиг в репозитории.
-
-**Вариант А — обычный `.zshrc` (не XDG-стиль):**
-
-```bash
-ln -s ~/dotfiles/zsh/.zshrc ~/.zshrc
-```
-
-**Вариант Б — XDG-подход (`ZDOTDIR`):**
-
-```bash
-ln -s ~/dotfiles/zsh ~/.config/zsh
-echo 'export ZDOTDIR="$HOME/.config/zsh"' >> ~/.zshenv
-```
-
-### 5. Проверить результат
-
-```bash
-ls -la ~/.config
-```
-
-Симлинки должны указывать на `~/dotfiles/...`.
+Конфиги Neovim, Vim и Niri ссылаются на файлы в клоне. Если переместишь клон,
+повтори первое применение из нового каталога.
