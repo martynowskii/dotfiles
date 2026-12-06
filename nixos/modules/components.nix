@@ -1,26 +1,17 @@
-{ config, lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
-  environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1";
-    QT_QPA_PLATFORM = "wayland;xcb";
-    QT_QPA_PLATFORMTHEME = "gtk3";
-  };
-
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   environment.systemPackages = with pkgs; [
-    chromium
     git
     fastfetch
     ffmpeg
+    file
     jq
     libimobiledevice
-    noctalia-shell
-    swaylock
     wget
     wl-clipboard
-    wtype
 
     linux-enable-ir-emitter
     pciutils
@@ -48,31 +39,20 @@
     # Чтобы zsh был доступен как login shell
     zsh.enable = true;
 
-    # Регистрирует сессию и настраивает что-то системное
-    niri.enable = true;
-
     # Нужен для всех пользователей
     vim.enable = true;
   };
 
   users.users.arthr.shell = pkgs.zsh;
 
-  # List services that you want to enable:
-
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd niri-session";
-      user = "greeter";
-    };
-  };
-
   # For "talking" with iphone
   services.usbmuxd.enable = true;
+
+  # Монтирование без sudo, нужен плагину mount в yazi
+  services.udisks2.enable = true;
 
   # Enable the OpenSSH daemon.
   # services.openssh.enable = true;
 
-  # For howdy
-  services.linux-enable-ir-emitter.enable = true;
+  # Разблокировка по лицу (howdy + ИК-подсветка) — ./face-unlock.nix
 }

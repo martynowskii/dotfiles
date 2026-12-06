@@ -1,0 +1,203 @@
+diff --git a/src/events.c b/src/events.c
+--- a/src/events.c
++++ b/src/events.c
+@@ -105,7 +105,7 @@
+ static void free_window_names(TwmWindow *tmp, Bool nukefull, Bool nukename,
+                               Bool nukeicon);
+ static void remove_window_from_ring(TwmWindow *tmp);
+-static void do_menu(MenuRoot *menu, Window w);
++static void do_menu(MenuRoot *menu, Window w, Bool from_key);
+ static Bool HENQueueScanner(Display *dpy, XEvent *ev, char *args);
+ static Bool HLNQueueScanner(Display *dpy, XEvent *ev, char *args);
+ static void flush_expose(Window w);
+@@ -607,6 +607,15 @@
+                 MovedFromKeyPress = True;
+ 
+             if (key->cont != C_NAME) {
++                if (key->func == F_MENU) {
++                    MenuRoot *menu = FindMenuRoot(key->action);
++
++                    RootFunction = 0;
++                    ButtonWindow = Tmp_win;
++                    do_menu(menu, None, True);
++                    ButtonWindow = NULL;
++                    return;
++                }
+                 ExecuteFunction(key->func, key->action, Event.xany.window,
+                                 Tmp_win, &Event, Context, FALSE);
+                 XUngrabPointer(dpy, CurrentTime);
+@@ -1692,10 +1701,10 @@
+  * \param w    invoking window, or None
+  */
+ static void
+-do_menu(MenuRoot *menu, Window w)
+-{
+-    int x = Event.xbutton.x_root;
+-    int y = Event.xbutton.y_root;
++do_menu(MenuRoot *menu, Window w, Bool from_key)
++{
++    int x = from_key ? Event.xkey.x_root : Event.xbutton.x_root;
++    int y = from_key ? Event.xkey.y_root : Event.xbutton.y_root;
+     Bool center;
+ 
+     if (!Scr->NoGrabServer)
+@@ -1711,9 +1720,11 @@
+         center = True;
+     }
+     if (PopUpMenu(menu, x, y, center)) {
+-        UpdateMenu();
++        UpdateMenu(from_key);
+     }
+     else {
++        if (!Scr->NoGrabServer)
++            XUngrabServer(dpy);
+         Bell(XkbBI_MinorError, 0, w);
+     }
+ }
+@@ -1732,6 +1743,12 @@
+     /* too much code relies on this assumption */
+     if (Event.xbutton.button > MAX_BUTTONS)
+         return;
++
++    /* A menu opened by a key has no button held yet. */
++    if (ActiveMenu != NULL && ButtonPressed == -1) {
++        ButtonPressed = (int) Event.xbutton.button;
++        return;
++    }
+ 
+     /* pop down the menu, if any */
+     if (ActiveMenu != NULL)
+@@ -1790,7 +1807,7 @@
+                     ButtonEvent = Event;
+ 
+                     ButtonWindow = Tmp_win;
+-                    do_menu(tbw->info->menuroot, tbw->window);
++                    do_menu(tbw->info->menuroot, tbw->window, False);
+                 }
+                 else {
+                     ExecuteFunction(tbw->info->func, tbw->info->action,
+@@ -1932,7 +1949,7 @@
+     RootFunction = 0;
+     if (Scr->Mouse[Event.xbutton.button][Context][modifier].func == F_MENU) {
+         do_menu(Scr->Mouse[Event.xbutton.button][Context][modifier].menu,
+-                (Window) None);
++                (Window) None, False);
+     }
+     else if (Scr->Mouse[Event.xbutton.button][Context][modifier].func != 0) {
+         Action = Scr->Mouse[Event.xbutton.button][Context][modifier].item ?
+@@ -1945,7 +1962,7 @@
+     }
+     else if (Scr->DefaultFunction.func != 0) {
+         if (Scr->DefaultFunction.func == F_MENU) {
+-            do_menu(Scr->DefaultFunction.menu, (Window) None);
++            do_menu(Scr->DefaultFunction.menu, (Window) None, False);
+         }
+         else {
+             Action = Scr->DefaultFunction.item ?
+diff --git a/src/menus.c b/src/menus.c
+--- a/src/menus.c
++++ b/src/menus.c
+@@ -64,6 +64,7 @@
+ #include <stdio.h>
+ #include <X11/Xos.h>
+ #include "twm.h"
++#include <X11/keysym.h>
+ #include "gc.h"
+ #include "menus.h"
+ #include "resize.h"
+@@ -460,7 +461,7 @@
+ static Bool fromMenu;
+ 
+ void
+-UpdateMenu(void)
++UpdateMenu(Bool from_key)
+ {
+     MenuItem *mi;
+     int i, x, y, x_root, y_root, entry;
+@@ -469,6 +470,13 @@
+     XPointer context_data;
+     unsigned udummy = 0;
+     Window wdummy = None;
++    long motion_mask = from_key ? PointerMotionMask : ButtonMotionMask;
++    long key_mask = from_key ? KeyPressMask : 0;
++    Bool keyboard_grabbed = False;
++
++    if (from_key)
++        keyboard_grabbed = (XGrabKeyboard(dpy, Scr->Root, False, GrabModeAsync,
++                                          GrabModeAsync, CurrentTime) == GrabSuccess);
+ 
+     fromMenu = TRUE;
+ 
+@@ -479,9 +487,19 @@
+                        ButtonPressMask | ButtonReleaseMask |
+                        EnterWindowMask | ExposureMask |
+                        VisibilityChangeMask | LeaveWindowMask |
+-                       ButtonMotionMask, &Event);
+-        }
+-        if (Event.type == MotionNotify) {
++                       motion_mask | key_mask, &Event);
++        }
++        if (from_key && Event.type == KeyPress) {
++            if (XLookupKeysym(&Event.xkey, 0) == XK_Escape) {
++                PopDownMenu();
++                ButtonPressed = -1;
++                XUngrabPointer(dpy, CurrentTime);
++                XUngrabServer(dpy);
++                break;
++            }
++            continue;
++        }
++        if (!from_key && Event.type == MotionNotify) {
+             /* discard any extra motion events before a release */
+             while (XCheckMaskEvent(dpy,
+                                    ButtonMotionMask | ButtonReleaseMask,
+@@ -493,13 +511,10 @@
+         if (!DispatchEvent())
+             continue;
+ 
+-        if (Event.type == ButtonRelease || Cancel) {
+-            menuFromFrameOrWindowOrTitlebar = FALSE;
+-            fromMenu = FALSE;
+-            return;
+-        }
+-
+-        if (Event.type != MotionNotify)
++        if (Event.type == ButtonRelease || Cancel)
++            break;
++
++        if (Event.type != MotionNotify && !(from_key && Event.type == ButtonPress))
+             continue;
+ 
+         if (!ActiveMenu)
+@@ -590,6 +605,10 @@
+         XFlush(dpy);
+     }
+ 
++    if (keyboard_grabbed)
++        XUngrabKeyboard(dpy, CurrentTime);
++    menuFromFrameOrWindowOrTitlebar = FALSE;
++    fromMenu = FALSE;
+ }
+ 
+ /**
+@@ -994,7 +1013,7 @@
+ 
+     XGrabPointer(dpy, Scr->Root, True,
+                  ButtonPressMask | ButtonReleaseMask |
+-                 ButtonMotionMask | PointerMotionHintMask,
++                 PointerMotionMask | PointerMotionHintMask,
+                  GrabModeAsync, GrabModeAsync,
+                  Scr->Root, Scr->MenuCursor, CurrentTime);
+ 
+diff --git a/src/menus.h b/src/menus.h
+--- a/src/menus.h
++++ b/src/menus.h
+@@ -169,7 +169,7 @@
+ extern void InitTitlebarButtons(void);
+ extern void PaintEntry(MenuRoot *mr, MenuItem *mi, int exposure);
+ extern void PaintMenu(MenuRoot *mr, XEvent *e);
+-extern void UpdateMenu(void);
++extern void UpdateMenu(Bool from_key);
+ extern MenuRoot *NewMenuRoot(const char *name);
+ extern MenuItem *AddToMenu(MenuRoot *menu, const char *item, const char *action,
+                            MenuRoot *sub, int func, const char *fore,

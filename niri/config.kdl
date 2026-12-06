@@ -9,6 +9,9 @@ include "binds.kdl"
 // Find the full list of options on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Input
 input {
+    // Кнопку питания обрабатывает бинд XF86PowerOff.
+    disable-power-key-handling
+
     keyboard {
         xkb {
             // You can set rules, model, layout, variant and options.
@@ -22,6 +25,8 @@ input {
             // from org.freedesktop.locale1. You can control these using
             // localectl set-x11-keymap.
         }
+
+        track-layout "window"
 
         // Enable numlock on startup, omitting this setting disables it.
         numlock
@@ -108,6 +113,13 @@ output "eDP-1" {
     position x=1280 y=0
 }
 
+// Use the monitor identity so the layout survives connector changes.
+output "Xiaomi Corporation Mi Monitor 5640810147075" {
+    layout {
+        default-column-width { proportion 0.33333; }
+    }
+}
+
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Layout
@@ -122,6 +134,7 @@ layout {
     // - "on-overflow", focusing a column will center it if it doesn't fit
     //   together with the previously focused column.
     center-focused-column "never"
+    always-center-single-column
 
     // You can customize the widths that "switch-preset-column-width" (Mod+R) toggles between.
     preset-column-widths {
@@ -269,8 +282,18 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-spawn-at-startup "noctalia-shell"
+// Панель и лаунчер Noctalia.
+spawn-at-startup "noctalia"
+
+// XWayland для X11-приложений (Siemens NX 10 и прочий Motif-софт).
+// niri не встраивает XWayland, его поднимает отдельный процесс-сателлит.
+// :12 — номер дисплея, он же попадает в DISPLAY ниже.
+spawn-at-startup "xwayland-satellite" ":12"
+environment {
+    DISPLAY ":12"
+    // Noctalia использует TERMINAL для ярлыков с Terminal=true.
+    TERMINAL "footclient"
+}
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -329,16 +352,22 @@ window-rule {
     open-floating true
 }
 
-// Example: block out two password managers from screen capture.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
+// Keep the keystroke overlay compact and above tiled windows.
+window-rule {
+    match app-id=r#"^one\.alynx\.showmethekey$"# title="^Floating Window - Show Me The Key$"
+    open-floating true
+    default-column-width { fixed 650; }
+    default-window-height { fixed 100; }
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+}
+
+// Hide password managers and Telegram from screencasts.
+window-rule {
     match app-id=r#"^org\.keepassxc\.KeePassXC$"#
     match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"^(org\.telegram\.desktop|TelegramDesktop)$"#
 
-    block-out-from "screen-capture"
-
-    // Use this instead if you want them visible on third-party screenshot tools.
-    // block-out-from "screencast"
+    block-out-from "screencast"
 }
 
 // Example: enable rounded corners for all windows.
@@ -348,8 +377,29 @@ window-rule {
     clip-to-geometry true
 }
 
+// Горячие углы niri (верхний левый открывает overview) — у Noctalia свои, отдельные.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
 switch-events {
-    lid-close { spawn "noctalia-shell" "ipc" "call" "sessionMenu" "lockAndSuspend"; }
+    // Suspend on lid close only when no external display is connected.
+    lid-close {
+        spawn "sh" "-c" r#"
+            for connector in /sys/class/drm/card*-*/status; do
+                case "$connector" in
+                    *-eDP-*/status|*-LVDS-*/status|*-DSI-*/status|*-Writeback-*/status) continue ;;
+                esac
+                [ -r "$connector" ] || continue
+                if read -r state < "$connector" && [ "$state" = connected ]; then
+                    exit 0
+                fi
+            done
+            exec systemctl suspend
+        "#
+    }
 }
 
 debug {
@@ -357,5 +407,6 @@ debug {
     honor-xdg-activation-with-invalid-serial
 }
 
-include "./noctalia.kdl"
 
+
+include "noctalia.kdl"

@@ -20,14 +20,14 @@ map("n", "<Tab>", "<cmd>bnext<CR>", opts)
 map("n", "<S-Tab>", "<cmd>bprev<CR>", opts)
 
 -- Терминал
-map("n", "<leader>t", "<cmd>tabnew | terminal<CR>", opts)
+map("n", "<leader>t", "<cmd>terminal<CR>i", opts)
 map("t", "<Esc>", "<C-\\><C-n>", opts)
 
 -- Редактирование
 map("n", "<leader>s", "<cmd>w<CR>", opts)  -- сохранить
 map("n", "<leader>S", "<cmd>w!<CR>", opts)  -- принудительно сохранить
-map({"i", "v"}, "<leader>s", "<Esc>:w<CR>", opts)  -- перейти в нормальный режим и сохранить
-map({"i", "v"}, "<leader>S", "<Esc>:w!<CR>", opts)  -- перейти в нормальный режим и принудительно сохранить
+map({"i", "v"}, "<leader>s", "<Esc><cmd>w<CR>", opts)  -- перейти в нормальный режим и сохранить
+map({"i", "v"}, "<leader>S", "<Esc><cmd>w!<CR>", opts)  -- перейти в нормальный режим и принудительно сохранить
 map("n", "<leader>a", "ggVG", opts)  -- выделить всё
 map("n", "<leader>?", vim.diagnostic.open_float, opts)  -- чтение диагностики под курсором
 

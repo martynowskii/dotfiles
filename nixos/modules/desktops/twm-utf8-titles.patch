@@ -1,0 +1,55 @@
+diff --git a/src/util.c b/src/util.c
+--- a/src/util.c
++++ b/src/util.c
+@@ -751,12 +751,26 @@
+ Status
+ I18N_FetchName(Display *dpy2, Window w, char **winname)
+ {
++    static Atom net_wm_name = None;
++    static Atom utf8_string = None;
+     int status;
+     XTextProperty text_prop;
+     int rc = 0;
+ 
+     *winname = NULL;
+ 
++    if (net_wm_name == None) {
++        net_wm_name = XInternAtom(dpy2, "_NET_WM_NAME", False);
++        utf8_string = XInternAtom(dpy2, "UTF8_STRING", False);
++    }
++    if (XGetTextProperty(dpy2, w, &text_prop, net_wm_name)) {
++        if (text_prop.encoding == utf8_string && text_prop.format == 8 &&
++            text_prop.value && text_prop.nitems)
++            *winname = strdup((const char *) text_prop.value);
++        XFree(text_prop.value);
++        if (*winname != NULL)
++            return 1;
++    }
+     status = XGetWMName(dpy2, w, &text_prop);
+     if (status && text_prop.value && text_prop.nitems) {
+         char **list = NULL;
+diff --git a/src/events.c b/src/events.c
+--- a/src/events.c
++++ b/src/events.c
+@@ -734,6 +734,8 @@
+ void
+ HandlePropertyNotify(void)
+ {
++    static Atom net_wm_name = None;
++    Atom property = Event.xproperty.atom;
+     char *name = NULL;
+     XSetWindowAttributes attributes;    /* attributes for create windows */
+     Pixmap pm;
+@@ -768,7 +770,11 @@
+ #define MAX_NAME_LEN 200L       /* truncate to this many */
+ #define MAX_ICON_NAME_LEN 200L  /* ditto */
+ 
+-    switch (Event.xproperty.atom) {
++    if (net_wm_name == None)
++        net_wm_name = XInternAtom(dpy, "_NET_WM_NAME", False);
++    if (property == net_wm_name)
++        property = XA_WM_NAME;
++    switch (property) {
+     case XA_WM_NAME:
+         if (!I18N_FetchName(dpy, Tmp_win->w, &name))
+             return;

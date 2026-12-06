@@ -1,0 +1,15 @@
+diff --git a/alacritty/src/display/window.rs b/alacritty/src/display/window.rs
+--- a/alacritty/src/display/window.rs
++++ b/alacritty/src/display/window.rs
+@@ -409,7 +409,10 @@
+     pub fn set_ime_inhibitor(&mut self, inhibitor: ImeInhibitor, inhibit: bool) {
+         if self.ime_inhibitor.contains(inhibitor) != inhibit {
+             self.ime_inhibitor.set(inhibitor, inhibit);
+-            self.window.set_ime_allowed(self.ime_inhibitor.is_empty());
++            // Keep the X11 input context initialized at window creation. See #8907.
++            if !self.is_x11 {
++                self.window.set_ime_allowed(self.ime_inhibitor.is_empty());
++            }
+         }
+     }
+ 

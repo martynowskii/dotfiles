@@ -1,0 +1,95 @@
+diff --git a/src/events.c b/src/events.c
+--- a/src/events.c
++++ b/src/events.c
+@@ -2412,6 +2412,56 @@
+ }
+ 
+ #ifdef HAVE_XRANDR
++static int
++FitCoordinate(int position, int limit, int size)
++{
++    int last = limit - size;
++
++    if (position < 0 || last < 0)
++        return 0;
++    return position < last ? position : last;
++}
++
++static void
++FitWindowsToScreen(void)
++{
++    TwmWindow *win;
++    int screen_width = Scr->MyDisplayWidth;
++    int screen_height = Scr->MyDisplayHeight;
++
++    for (win = Scr->TwmRoot.next; win != NULL; win = win->next) {
++        int width = win->frame_width;
++        int height = win->frame_height;
++        int border = 2 * win->frame_bw;
++        int x, y;
++
++        if (width + border > screen_width || height + border > screen_height) {
++            if (width + border > screen_width)
++                width = screen_width - border;
++            if (height + border > screen_height)
++                height = screen_height - border;
++            ConstrainSize(win, &width, &height);
++        }
++
++        x = FitCoordinate(win->frame_x, screen_width, width + border);
++        y = FitCoordinate(win->frame_y, screen_height, height + border);
++        if (x != win->frame_x || y != win->frame_y ||
++            width != win->frame_width || height != win->frame_height)
++            SetupWindow(win, x, y, width, height, -1);
++
++        if (win->icon_on && win->icon_w != None) {
++            XWindowAttributes icon;
++
++            if (XGetWindowAttributes(dpy, win->icon_w, &icon)) {
++                x = FitCoordinate(icon.x, screen_width, icon.width + 2 * icon.border_width);
++                y = FitCoordinate(icon.y, screen_height, icon.height + 2 * icon.border_width);
++                if (x != icon.x || y != icon.y)
++                    XMoveWindow(dpy, win->icon_w, x, y);
++            }
++        }
++    }
++}
++
+ /**
+  * xrandr screen configuration change-notification handler
+  */
+@@ -2419,16 +2469,27 @@
+ HandleScreenChangeNotify(void)
+ {
+     XRRScreenChangeNotifyEvent *xev = (XRRScreenChangeNotifyEvent *) & Event;
++    ScreenInfo *previous = Scr;
+     int scrnum;
+ 
++    XRRUpdateConfiguration(&Event);
+     for (scrnum = 0; scrnum < NumScreens; scrnum++) {
+-        if (ScreenList[scrnum]->Root == xev->root) {
+-            ScreenList[scrnum]->MyDisplayWidth = xev->width;
+-            ScreenList[scrnum]->MyDisplayHeight = xev->height;
+-        }
+-    }
+-
+-    XRRUpdateConfiguration(&Event);
++        ScreenInfo *screen = ScreenList[scrnum];
++
++        if (screen->Root == xev->root) {
++            Bool shrunk = xev->width < screen->MyDisplayWidth ||
++                          xev->height < screen->MyDisplayHeight;
++
++            screen->MyDisplayWidth = xev->width;
++            screen->MyDisplayHeight = xev->height;
++            if (shrunk) {
++                Scr = screen;
++                FitWindowsToScreen();
++                Scr = previous;
++            }
++            break;
++        }
++    }
+ }
+ #endif
+ 

@@ -5,10 +5,7 @@ let
 in
 {
   imports = [
-    ./modules/foot.nix
-    ./modules/niri.nix
-    ./modules/nvim.nix
-    ./modules/zsh.nix
+    ./modules
   ];
 
   home.username = "arthr";
@@ -16,6 +13,7 @@ in
   home.stateVersion = "26.05";
 
   programs.home-manager.enable = true;
+  programs.obs-studio.enable = true;
 
   home.sessionVariables = {
     EDITOR = "nvim";
@@ -33,37 +31,29 @@ in
     commandLineArgs = [
       "--ozone-platform=wayland"
     ];
-  };
-
-  programs.tmux = {
-    enable = true;
-    keyMode = "vi";
-    escapeTime = 10;
-  };
-
-  programs.fzf = {
-    enable = true;
-    enableZshIntegration = true;
+    extensions = [
+      { id = "ddkjiahejlhfcafbddmgiahcphecmpfh"; } # uBlock Origin Lite
+      # { id = "bgnkhhnnamicmpeenaelnjfhikgbkllg"; } # AdGuard
+    ];
   };
 
   home.file.".vim/vimrc".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/vim/vimrc.vim";
 
-  nixpkgs.config.allowUnfreePredicate = pkg:
-    builtins.elem (lib.getName pkg) [
-      "claude-code"
-    ];
-
+  # claude-code and its unfree predicate live in ./modules/claude.nix.
 
   home.packages = with pkgs; [
     bat
-    claude-code
     gcc
     gnumake
+    imv
+    kdePackages.kdenlive
+    mpv
     python314
     telegram-desktop
     tree
     unzip
+    _7zz
     vim-full
   ];
 }

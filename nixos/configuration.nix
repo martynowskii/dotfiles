@@ -8,8 +8,15 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./modules/apps
+      ./modules/boot.nix
       ./modules/components.nix
+      ./modules/desktops
+      ./modules/face-unlock.nix
+      ./modules/machine.nix
       ./modules/network.nix
+      ./modules/noctalia.nix
+      ./modules/portals.nix
       ./modules/system.nix
     ];
 

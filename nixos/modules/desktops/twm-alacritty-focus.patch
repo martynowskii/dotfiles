@@ -1,0 +1,105 @@
+diff --git a/src/events.c b/src/events.c
+--- a/src/events.c
++++ b/src/events.c
+@@ -1297,6 +1297,7 @@
+ HandleMapRequest(void)
+ {
+     XPointer context_data;
++    Bool focus_new_window;
+ 
+     Event.xany.window = Event.xmaprequest.window;
+     if (XFindContext(dpy, Event.xany.window, TwmContext, &context_data) == 0)
+@@ -1304,6 +1305,8 @@
+ 
+     else
+         Tmp_win = NULL;
++
++    focus_new_window = (Event.type == MapRequest && Tmp_win == NULL);
+ 
+     /* If the window has never been mapped before ... */
+     if (Tmp_win == NULL) {
+@@ -1350,7 +1353,10 @@
+             Scr->DoZoom = FALSE;
+             Iconify(Tmp_win, 0, 0);
+             Scr->DoZoom = (short) zoom_save;
+-            break;
++            return;
++
++        default:
++            return;
+         }
+     }
+     /* If no hints, or currently an icon, just "deiconify" */
+@@ -1358,6 +1364,10 @@
+         DeIconify(Tmp_win);
+         SetRaiseWindow(Tmp_win);
+     }
++
++    if (focus_new_window && Tmp_win->xclass.res_class &&
++        strcmp(Tmp_win->xclass.res_class, "Alacritty") == 0)
++        FocusOnWindow(Tmp_win, CurrentTime);
+ }
+ 
+ void
+diff --git a/src/menus.c b/src/menus.c
+--- a/src/menus.c
++++ b/src/menus.c
+@@ -1841,20 +1841,7 @@
+                 FocusOnRoot();
+             }
+             else {
+-                if (Scr->Focus != NULL) {
+-                    SetBorder(Scr->Focus, False);
+-                    if (Scr->Focus->hilite_w)
+-                        XUnmapWindow(dpy, Scr->Focus->hilite_w);
+-                }
+-
+-                InstallWindowColormaps(0, tmp_win);
+-                if (tmp_win->hilite_w)
+-                    XMapWindow(dpy, tmp_win->hilite_w);
+-                SetBorder(tmp_win, True);
+-                if (!tmp_win->wmhints || tmp_win->wmhints->input)
+-                    SetFocus(tmp_win, eventp->xbutton.time);
+-                Scr->FocusRoot = FALSE;
+-                Scr->Focus = tmp_win;
++                FocusOnWindow(tmp_win, eventp->xbutton.time);
+             }
+         }
+         break;
+@@ -2360,6 +2347,25 @@
+ }
+ 
+ void
++FocusOnWindow(TwmWindow *tmp_win, Time time)
++{
++    if (Scr->Focus != NULL) {
++        SetBorder(Scr->Focus, False);
++        if (Scr->Focus->hilite_w)
++            XUnmapWindow(dpy, Scr->Focus->hilite_w);
++    }
++
++    InstallWindowColormaps(0, tmp_win);
++    if (tmp_win->hilite_w)
++        XMapWindow(dpy, tmp_win->hilite_w);
++    SetBorder(tmp_win, True);
++    if (!tmp_win->wmhints || tmp_win->wmhints->input)
++        SetFocus(tmp_win, time);
++    Scr->FocusRoot = FALSE;
++    Scr->Focus = tmp_win;
++}
++
++void
+ DeIconify(TwmWindow *tmp_win)
+ {
+     TwmWindow *t;
+diff --git a/src/menus.h b/src/menus.h
+--- a/src/menus.h
++++ b/src/menus.h
+@@ -183,6 +183,7 @@
+                            int pulldown);
+ extern void ReGrab(void);
+ extern void FocusOnRoot(void);
++extern void FocusOnWindow(TwmWindow *tmp_win, Time time);
+ extern void DeIconify(TwmWindow *tmp_win);
+ extern void Iconify(TwmWindow *tmp_win, int def_x, int def_y);
+ extern void SetMapStateProp(TwmWindow *tmp_win, int state);
