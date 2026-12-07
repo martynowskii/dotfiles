@@ -1,5 +1,21 @@
 # Результат home-manager build
 result
+result-*
 
 # Байткод python
 __pycache__/
+
+# Локальные данные Claude и рабочие деревья
+/.claude/
+
+# Локальные переменные окружения
+.env
+.env.*
+!.env.example
+
+# Конфиг с учётными данными прокси, создаваемый link2mihomo.py
+/config.yaml
+/nixos/modules/config.yaml
+
+# Локальная копия лицензии Siemens
+license.lic

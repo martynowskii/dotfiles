@@ -1,23 +1,9 @@
-# PreToolUse guard for Claude Code's Bash tool.
-#
-# Wrapped by pkgs.writeShellApplication in ./claude.nix, which supplies the
-# shebang, the shell options and a pinned PATH (jq, git, grep, coreutils).
-#
-#   1. Blocks commands that reference credential material (keys, tokens, .env).
-#   2. Blocks writes to Claude's own permission policy, which lives in this
-#      repository and is therefore inside the area the agent may edit.
-#   3. Blocks `git commit` when the staged diff looks like it carries a live
-#      secret — dotfiles is pushed to a public GitHub repo, so a leak there is
-#      permanent.
-#
-# Naming: keep this file's name clear of the deny globs in ./claude.nix. Those
-# Read(...) rules are merged into sandbox.filesystem.denyRead, so a matching
-# name is masked with /dev/null inside the sandbox and becomes unreadable at
-# build time — the guard would block its own packaging.
-#
-# Contract: reads the hook payload on stdin, writes a PreToolUse decision on
-# stdout, and always exits 0. A non-zero exit would surface as a hook *error*
-# rather than as a deny, so failures must never propagate.
+#!/usr/bin/env bash
+# Codex PreToolUse hook. Exit 2 reports a blocking error to Codex.
+set -u
+for program in jq git grep cat; do
+  command -v "$program" >/dev/null || { echo "Missing hook dependency: $program" >&2; exit 2; }
+done
 
 payload=$(cat)
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // ""')
@@ -38,26 +24,25 @@ deny() {
   exit 0
 }
 
-# --- 1. paths that hold credential material -------------------------------
+# Reject literal sudo invocations before checking their arguments.
+sudo_command='(^|[;&|(`])[[:space:]]*((command|exec|env|!|then|do)[[:space:]]+|[[:alpha:]_][[:alnum:]_]*=[^[:space:];&|]+[[:space:]]+)*([^[:space:];&|()]*/)?sudo([[:space:];&|()]|$)'
+if printf '%s\n' "$cmd" | grep -Eq "$sudo_command"; then
+  deny "Команда sudo отклонена. Для согласованной операции используй polkit: pkexec --disable-internal-agent /абсолютный/путь/к/программе [аргументы]. Пароль вводится в системном диалоге."
+fi
+
+# Additional credential names beyond the filesystem rules in config.toml.
 credential_paths=(
-  '\.ssh/'
-  'id_(rsa|ed25519|ecdsa|dsa)'
-  '\.gnupg'
+  'id_(ecdsa|dsa)'
   '\.credentials\.json'
-  '\.aws/credentials'
-  '\.netrc|\.authinfo'
-  '\.npmrc'
-  '\.docker/config\.json'
-  '\.config/gh/hosts'
-  '(^|[[:space:]=/"'"'"'])\.env([./"'"'"'[:space:]]|$)'
-  '[Ss]ecrets?\.(ya?ml|json|nix|toml|env)'
-  '\.(pem|p12|pfx|jks|keystore)([[:space:]"'"'"']|$)'
+  '\.authinfo'
+  '(secret|Secret|Secrets)\.(ya?ml|json|nix|toml|env)'
+  '\.(pfx|jks|keystore)([[:space:]"'"'"']|$)'
   'age-key|keys\.txt'
 )
 
 for p in "${credential_paths[@]}"; do
   if printf '%s' "$cmd" | grep -Eq "$p"; then
-    deny "Команда обращается к файлу с учётными данными (шаблон: ${p}). Чтение и копирование ключей, токенов и .env запрещено политикой home-manager/modules/claude.nix. Если нужен сам факт наличия файла — спроси пользователя."
+    deny "Команда обращается к файлу с учётными данными (шаблон: ${p}). Чтение и копирование ключей, токенов и .env запрещено политикой агента. Если нужен сам факт наличия файла — спроси пользователя."
   fi
 done
 
@@ -76,14 +61,13 @@ for p in "${env_dumps[@]}"; do
 done
 
 # --- 3. self-modification of the permission policy ------------------------
-# The rendered settings.json is read-only in the Nix store, but its source
-# lives in this repo and the agent is allowed to edit the repo.
-policy_paths='(\.claude/(settings\.json|hooks/)|modules/claude\.nix|modules/claude-guard\.sh)'
+# The policy sources in this checkout can be writable.
+policy_paths='agent/(config\.toml|AGENTS\.md|rules/|hooks/)|\.claude/(settings\.json|hooks/)|modules/claude(-settings)?\.nix'
 mutating='(^|[[:space:]])(sed[[:space:]]+-i|tee|truncate|install|chmod|chown|ln|cp|mv|rm|dd|patch)([[:space:]]|$)|>>?[[:space:]]*[^|&[:space:]]'
 
 if printf '%s' "$cmd" | grep -Eq "$policy_paths" &&
   printf '%s' "$cmd" | grep -Eq "$mutating"; then
-  deny "Команда пытается изменить собственную политику разрешений Claude (home-manager/modules/claude.nix, modules/claude-guard.sh или ~/.claude/). Агент не правит правила, которые его ограничивают: опиши нужное изменение пользователю словами, он применит его сам. Чтение этих файлов не запрещено."
+  deny "Команда пытается изменить исходники или установленные файлы политики агента. Агент не правит правила, которые его ограничивают: опиши нужное изменение пользователю словами, он применит его сам. Чтение этих файлов не запрещено."
 fi
 
 # --- 4. credentials in a staged commit -----------------------------------

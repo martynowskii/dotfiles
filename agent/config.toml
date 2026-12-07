@@ -1,0 +1,73 @@
+approval_policy = "on-request"
+approvals_reviewer = "user"
+default_permissions = "default"
+
+model = "gpt-6.2-astra"
+model_reasoning_effort = "medium"
+service_tier = "default"
+
+[tui]
+status_line = ["model-with-reasoning", "context-used", "weekly-limit", "current-dir", "approval-mode", "codex-version"]
+status_line_use_colors = true
+sidebar_width_percent = 37
+agents_overview_grouping = "status"
+vim_mode_default = true
+theme = "base16-ocean-dark"
+
+[features]
+network_proxy = false
+
+[shell_environment_policy]
+exclude = [
+    "GITHUB_TOKEN",
+    "GH_TOKEN",
+    "ANTHROPIC_API_KEY",
+    "NIX_ACCESS_TOKENS",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "OPENAI_API_KEY",
+]
+
+[permissions.default]
+extends = ":workspace"
+
+[permissions.default.filesystem]
+glob_scan_max_depth = 12
+":root" = "deny"
+":minimal" = "read"
+
+# Закрытые пути относительно домашнего каталога пользователя.
+"~/.aws" = "deny"
+"~/.codex/auth.json" = "deny"
+"~/.config/gh" = "deny"
+"~/.docker/config.json" = "deny"
+"~/.gnupg" = "deny"
+"~/.netrc" = "deny"
+"~/.npmrc" = "deny"
+"~/.ssh" = "deny"
+"~/Documents/univer/Siemens-tmp" = "deny"
+
+# Файлы политики доступны командам песочницы только для чтения.
+"~/.codex" = "read"
+
+[permissions.default.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+"**/*.key" = "deny"
+"**/*.p12" = "deny"
+"**/*.pem" = "deny"
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/.secrets" = "deny"
+"**/id_ed25519*" = "deny"
+"**/id_rsa*" = "deny"
+"**/secrets" = "deny"
+"**/secrets.env" = "deny"
+"**/secrets.json" = "deny"
+"**/secrets.nix" = "deny"
+"**/secrets.toml" = "deny"
+"**/secrets.txt" = "deny"
+"**/secrets.yaml" = "deny"
+"**/secrets.yml" = "deny"
+
+[permissions.default.network]
+enabled = true

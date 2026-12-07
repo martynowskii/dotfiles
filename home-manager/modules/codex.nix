@@ -1,12 +1,15 @@
-{ ... }:
+{ config, lib, pkgs, ... }:
 
 let
-  nixpkgsUnstable = import (builtins.fetchTarball
+  unstable = import (builtins.fetchTarball
     "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
   ) {};
 in
 {
-  home.packages = [
-    nixpkgsUnstable.codex
-  ];
+  home.packages = [ unstable.codex pkgs.bash pkgs.jq pkgs.git pkgs.gnugrep pkgs.coreutils ];
+
+  home.activation.codexConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.getExe pkgs.rsync} -rlpc --chmod=u=rwX,go= \
+      ${../../agent}/ "${config.home.homeDirectory}/.codex/"
+  '';
 }

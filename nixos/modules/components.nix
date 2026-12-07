@@ -43,8 +43,6 @@
     vim.enable = true;
   };
 
-  users.users.arthr.shell = pkgs.zsh;
-
   # For "talking" with iphone
   services.usbmuxd.enable = true;
 

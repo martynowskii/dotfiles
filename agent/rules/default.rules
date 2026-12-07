@@ -1,0 +1,17 @@
+# prompt
+prefix_rule(pattern=["nixos-rebuild", ["switch", "boot", "test"]], decision="prompt")
+prefix_rule(pattern=["home-manager", "switch"], decision="prompt")
+prefix_rule(pattern=["nix", "profile"], decision="prompt")
+prefix_rule(pattern=[["nix-env", "nix-channel"]], decision="prompt")
+prefix_rule(pattern=["nix", "flake", "update"], decision="prompt")
+prefix_rule(pattern=["nix-collect-garbage"], decision="prompt")
+prefix_rule(pattern=["nix", "store", ["delete", "gc"]], decision="prompt")
+prefix_rule(pattern=["nix-store", "--delete"], decision="prompt")
+prefix_rule(pattern=["systemctl", ["restart", "start", "stop", "enable", "disable"]], decision="prompt")
+prefix_rule(pattern=["git", ["merge", "rebase", "cherry-pick", "pull", "reset", "revert", "push"]], decision="prompt")
+prefix_rule(pattern=[["gh", "ln", "rm", "mv"]], decision="prompt")
+
+# forbidden
+prefix_rule(pattern=["printenv"], decision="forbidden")
+prefix_rule(pattern=["export", "-p"], decision="forbidden")
+prefix_rule(pattern=[["ssh-add", "ssh-keygen", "gpg", "pass"]], decision="forbidden")
