@@ -1,7 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
-  dotfiles = "${config.home.homeDirectory}/Documents/dotfiles";
+  dotfiles = toString ../../.;
 
   nvimPkgs = import (builtins.fetchTarball {
     url = "https://github.com/NixOS/nixpkgs/archive/832efc09b4caf6b4569fbf9dc01bec3082a00611.tar.gz";

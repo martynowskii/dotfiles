@@ -9,11 +9,9 @@
     ./lock.nix
     ./mime.nix
     ./niri.nix
-    ./nvim.nix
+    ./common.nix
     ./portals.nix
-    ./sh-tools.nix
     ./torrent.nix
     ./yazi.nix
-    ./zsh.nix
   ];
 }

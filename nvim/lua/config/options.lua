@@ -47,23 +47,19 @@ opt.timeoutlen = 500
 -- Буфер обмена
 opt.clipboard = "unnamedplus"
 
--- На удалённой VM нет X-сервера, а установленный xclip падает без DISPLAY.
--- Шлём yank в системный буфер через OSC 52 — терминал (iTerm2, в т.ч. сквозь tmux)
--- сам кладёт текст в буфер обмена Mac.
-local osc52 = require("vim.ui.clipboard.osc52")
-
--- Обратное направление (OSC 52 read) терминалы не поддерживают из соображений
--- безопасности, и с unnamedplus каждый `p` вис бы на 10 секунд в ожидании ответа.
--- Читаем из безымянного регистра; текст, скопированный на маке, вставляем Cmd+V.
-local function paste_from_unnamed()
-    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+-- В SSH-сессии используем буфер обмена терминала через OSC 52.
+if (vim.env.SSH_CONNECTION or "") ~= "" then
+    local osc52 = require("vim.ui.clipboard.osc52")
+    -- Читаем локальный регистр без ожидания ответа от удалённого терминала.
+    local function paste_from_unnamed()
+        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    end
+    vim.g.clipboard = {
+        name = "OSC 52",
+        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+        paste = { ["+"] = paste_from_unnamed, ["*"] = paste_from_unnamed },
+    }
 end
-
-vim.g.clipboard = {
-    name = "OSC 52",
-    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
-    paste = { ["+"] = paste_from_unnamed, ["*"] = paste_from_unnamed },
-}
 
 -- Мышь
 opt.mouse = "a"
