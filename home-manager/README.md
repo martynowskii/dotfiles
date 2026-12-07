@@ -1,6 +1,43 @@
 # Home Manager
 
-Для NixOS 26.05 или Nix с каналом nixpkgs 26.05 выполни команды под своим пользователем. На macOS и Ubuntu сначала установи Nix. [Инструкция Home Manager](https://home-manager.dev/manual/unstable/installation/standalone.html)
+## Подготовка Ubuntu и macOS
+
+На Ubuntu сначала установи системный Zsh, особенно если для SSH-входа уже выбран
+`/usr/bin/zsh`. SSH проверяет этот путь до загрузки настроек Home Manager.
+
+```sh
+sudo apt install zsh
+```
+
+На чистой Ubuntu или macOS установи Nix. Эта команда ставит версию 2.36.0,
+которая используется на рабочем Mac. После установки открой новый терминал.
+
+```sh
+curl -fsSL https://releases.nixos.org/nix/nix-2.36.0/install | sh -s -- --daemon
+```
+
+## Установка Home Manager
+
+Релиз Home Manager должен совпадать с релизом канала **Nixpkgs**. Для этих
+профилей оба канала используют 26.05. У самого пакетного менеджера Nix
+отдельная нумерация версий. [Инструкция Home Manager](https://nix-community.github.io/home-manager/installation/standalone.html)
+
+На Ubuntu добавь канал Nixpkgs под своим пользователем:
+
+```sh
+nix-channel --add https://channels.nixos.org/nixos-26.05 nixpkgs
+nix-channel --update nixpkgs
+```
+
+На macOS используй канал для Darwin:
+
+```sh
+nix-channel --add https://channels.nixos.org/nixpkgs-26.05-darwin nixpkgs
+nix-channel --update nixpkgs
+```
+
+Затем установи Home Manager под своим пользователем. На NixOS с системным
+каналом 26.05 начни сразу с этого шага.
 
 ```sh
 nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
