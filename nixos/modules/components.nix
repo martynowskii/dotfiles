@@ -38,6 +38,7 @@
   programs = {
     # Чтобы zsh был доступен как login shell
     zsh.enable = true;
+    zsh.shellAliases.nrs = "sudo nixos-rebuild switch";
 
     # Нужен для всех пользователей
     vim.enable = true;

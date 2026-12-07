@@ -7,8 +7,8 @@
 
 | Машина | Профиль |
 | --- | --- |
-| Личный ноутбук с NixOS | `personal-laptop` |
-| Личная VM | `personal-vm` |
+| Личный ноутбук с NixOS | `my-laptop` |
+| Личная VM | `my-vm` |
 | Рабочий Mac | `work-laptop` |
 | Рабочая Ubuntu-VM | `work-vm` |
 
@@ -28,13 +28,12 @@ git clone git@github.com:martynowskii/dotfiles.git ~/Documents/dotfiles
 cd ~/Documents/dotfiles
 ```
 
-Команда ниже применяет профиль рабочего Mac. Подставь имя своей машины из
-таблицы. На личном ноутбуке по-прежнему работает обычный `home-manager switch` через
-`home-manager/home.nix`. Если Home Manager сообщит о конфликте с существующим файлом,
+Команда ниже применяет профиль личного ноутбука. Для другой машины подставь
+имя её профиля из таблицы. Если Home Manager сообщит о конфликте с существующим файлом,
 сохрани этот файл перед повторным запуском.
 
 ```sh
-home-manager -f ./home-manager/hosts/work-laptop.nix switch
+home-manager -f ./home-manager/hosts/my-laptop.nix switch
 ```
 
 Открой новый сеанс Zsh. Профиль задаёт `HM_CONFIG`, поэтому затем достаточно

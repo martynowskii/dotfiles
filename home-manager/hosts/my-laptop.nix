@@ -1,11 +1,17 @@
 { pkgs, ... }:
 
-let
-  dotfiles = toString ../../.;
-in
 {
   imports = [
-    ../modules
+    ../modules/alu-1.nix
+    ../modules/codex.nix
+    ../modules/docs.nix
+    ../modules/foot.nix
+    ../modules/lock.nix
+    ../modules/mime.nix
+    ../modules/niri/niri.nix
+    ../modules/common.nix
+    ../modules/portals.nix
+    ../modules/torrent.nix
   ];
 
   home.username = "arthr";
@@ -13,18 +19,9 @@ in
   home.stateVersion = "26.05";
 
   home.sessionVariables = {
-    HM_CONFIG = toString ./personal-laptop.nix;
+    HM_CONFIG = toString ./my-laptop.nix;
     DOTFILES_ARCADIA_GITSIGNS = "/home/martynovsky/arcadia/contrib/tier1/gitsigns.arc.nvim";
   };
-
-  programs.zsh.shellAliases.nrs = "sudo nixos-rebuild switch";
-  programs.zsh.initContent = ''
-    source "${dotfiles}/zsh/yandex.zsh"
-
-    if [ -S "$HOME/.ssh/ssh_auth_sock" ]; then
-      export SSH_AUTH_SOCK="$HOME/.ssh/ssh_auth_sock"
-    fi
-  '';
 
   programs.obs-studio.enable = true;
 

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   # Шаблон yazi в noctalia должен оставаться выключенным: он правит theme.toml
@@ -38,9 +38,9 @@
     };
 
     # Работает через udisksctl — services.udisks2 в nixos/modules/components.nix
-    plugins.mount = pkgs.yaziPlugins.mount;
+    plugins.mount = lib.mkIf pkgs.stdenv.hostPlatform.isLinux pkgs.yaziPlugins.mount;
 
-    keymap.mgr.prepend_keymap = [
+    keymap.mgr.prepend_keymap = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       {
         on = "M";
         run = "plugin mount";
@@ -49,7 +49,7 @@
     ];
 
     settings = {
-      opener = {
+      opener = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         open = [
           {
             run = "${pkgs.xdg-utils}/bin/xdg-open %s1";

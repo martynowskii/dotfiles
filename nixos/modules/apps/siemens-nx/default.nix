@@ -6,7 +6,7 @@
 
 let
   # Именно path, а не строка: "${siemensDir}" утащил бы носитель в /nix/store.
-  siemensDir = /home/arthr/Documents/univer/Siemens-tmp;
+  siemensDir = /home/arthr/Documents/univer/Siemens-private;
 
   nx = pkgs.callPackage (siemensDir + "/nix-nx") {
     licenseServer = "${toString config.services.splmLicenseServer.port}@localhost";

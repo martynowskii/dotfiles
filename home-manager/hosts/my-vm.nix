@@ -4,6 +4,6 @@
   home.stateVersion = "26.05";
 
   home.sessionVariables = {
-    HM_CONFIG = toString ./personal-vm.nix;
+    HM_CONFIG = toString ./my-vm.nix;
   };
 }

@@ -1,19 +1,28 @@
 { config, lib, pkgs, ... }:
 
-let
-  dotfiles = toString ../../.;
-in
 {
   imports = [
     ./nvim.nix
-    ./sh-tools.nix
-    ./zsh.nix
+    ./vim/vim.nix
+    ./yazi.nix
+    ./zsh/zsh.nix
   ];
 
   home.username = lib.mkDefault (builtins.getEnv "USER");
   home.homeDirectory = lib.mkDefault (builtins.getEnv "HOME");
 
   programs.home-manager.enable = true;
+
+  programs.tmux = {
+    enable = true;
+    keyMode = "vi";
+    escapeTime = 10;
+  };
+
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
+  };
 
   home.sessionVariables = {
     EDITOR = "nvim";
@@ -25,9 +34,6 @@ in
     "$HOME/.local/bin"
     "$HOME/bin"
   ];
-
-  home.file.".vim/vimrc".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/vim/vimrc.vim";
 
   home.packages = with pkgs; [
     bat
