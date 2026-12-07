@@ -19,3 +19,5 @@ __pycache__/
 
 # Локальная копия лицензии Siemens
 license.lic
+
+.DS_Store
