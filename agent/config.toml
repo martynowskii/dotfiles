@@ -45,7 +45,7 @@ glob_scan_max_depth = 12
 "~/.netrc" = "deny"
 "~/.npmrc" = "deny"
 "~/.ssh" = "deny"
-"~/Documents/univer/Siemens-tmp" = "deny"
+"~/Documents/univer/Siemens-private" = "deny"
 
 # Файлы политики доступны командам песочницы только для чтения.
 "~/.codex" = "read"

@@ -1,18 +1,19 @@
 # Codex
 
-Для обычного запуска `codex` достаточно одного `config.toml`. В нём находятся модель, интерфейс, сетевые разрешения и права на файлы. Таблица `permissions.default.filesystem` задаёт закрытые пути, включая `~/Documents/univer/Siemens-tmp`. Рабочий каталог доступен для редактирования.
+`config.toml` задаёт модель, интерфейс и права песочницы. `agent/AGENTS.md` содержит глобальные инструкции, а `AGENTS.md` в корне репозитория — правила проекта. Правила команд для запуска вне песочницы лежат в `rules/default.rules`, а `hooks.json` подключает Bash-хук `hooks/command-guard.sh`.
 
 ## Запуск без Nix
 
 Для проверки из корня репозитория:
 
 ```sh
-export CODEX_HOME="$(mktemp -d)"
-cp -R agent/. "$CODEX_HOME/"
-codex
+(
+  export CODEX_HOME="$(mktemp -d)"
+  cp -R agent/. "$CODEX_HOME/" && codex
+)
 ```
 
-Codex читает инструкции из `AGENTS.md`, правила команд из `rules/`, а определения хуков из `hooks.json`. Для хука нужны Bash, jq, Git, grep и coreutils. При первом запуске проверь его через `/hooks`.
+Для хука нужны Bash, jq, Git, grep и coreutils. При первом запуске проверь его через `/hooks`.
 
 По умолчанию Codex использует `~/.codex/`. Там же хранятся данные входа, история, сессии и базы. Держи этот каталог вне Git.
 
@@ -20,4 +21,4 @@ Codex читает инструкции из `AGENTS.md`, правила ком�
 
 При каждом `home-manager switch` всё содержимое `agent/` копируется в `~/.codex/`. Одноимённые файлы заменяются целиком, включая `config.toml`. Постоянные изменения вноси в `agent/`. История, сессии и другие файлы, которых нет в источнике, остаются на месте.
 
-План для общей конфигурации Home Manager, Neovim, zsh, tmux и приложений: передавать `extraSpecialArgs.agentConfigDir = ../agent;` на `my-laptop` и `my-vm`, абсолютный путь к локальному рабочему каталогу — на `work-laptop` и `work-vm`. Этот переключатель пока не подключён. Конфигурация NixOS выбирается отдельно.
+Пока модуль Home Manager берёт конфиг из `../../agent` относительно `home-manager/modules/codex.nix`. План для общей конфигурации Home Manager, Neovim, zsh, tmux и приложений — передавать путь через `extraSpecialArgs.agentConfigDir`: каталог `agent/` из dotfiles на `my-laptop` и `my-vm`, локальный каталог рабочего конфига на `work-laptop` и `work-vm`. Конфигурация NixOS выбирается отдельно.
