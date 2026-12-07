@@ -47,6 +47,8 @@
         fi
       '')
       ''
+
+        ulimit -Sn 10240
         HISTFILE="${config.xdg.dataHome}/zsh/history"
 
         if [[ ! -S ''${SSH_AUTH_SOCK:-} && -S "$HOME/.ssh/ssh_auth_sock" ]]; then
