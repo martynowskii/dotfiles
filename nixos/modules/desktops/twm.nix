@@ -199,7 +199,7 @@ let
       "Siemens NX" f.exec "exec env NX_NESTED=0 nx &"
       "Communication and downloads" f.menu "NetworkApps"
       "Engineering" f.menu "EngineeringApps"
-      "LibreOffice" f.menu "OfficeApps"
+      "ONLYOFFICE" f.menu "OfficeApps"
       "Files and editors" f.menu "FileApps"
       "Media" f.menu "MediaApps"
       "Utilities" f.menu "UtilityApps"
@@ -217,13 +217,10 @@ let
     }
 
     menu "OfficeApps" {
-      "LibreOffice" f.exec "exec libreoffice &"
-      "Writer" f.exec "exec libreoffice --writer &"
-      "Calc" f.exec "exec libreoffice --calc &"
-      "Impress" f.exec "exec libreoffice --impress &"
-      "Draw" f.exec "exec libreoffice --draw &"
-      "Base" f.exec "exec libreoffice --base &"
-      "Math" f.exec "exec libreoffice --math &"
+      "ONLYOFFICE" f.exec "exec onlyoffice-desktopeditors &"
+      "New document" f.exec "exec onlyoffice-desktopeditors --new:word &"
+      "New spreadsheet" f.exec "exec onlyoffice-desktopeditors --new:cell &"
+      "New presentation" f.exec "exec onlyoffice-desktopeditors --new:slide &"
     }
 
     menu "FileApps" {

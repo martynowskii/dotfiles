@@ -1,0 +1,44 @@
+--- a/zaread
++++ b/zaread
+@@ -23,7 +23,7 @@
+ MD_CMD="md2pdf"
+ TYPST_CMD="typst"
+ TYPST_ARG="compile"
+-MD_ARG=""
++MD_ARG="-i"
+ MOBI_ARG=""
+ OFFICE_ARG=""
+ 
+@@ -129,6 +129,9 @@
+ # Detect MIME type
+ file_mt="$(file --mime-type "$directory/$file")"
+ file_mt="${file_mt#*: }"
++case "$file" in
++	*.[mM][dD] | *.[mM][aA][rR][kK][dD][oO][wW][nN]) file_mt="text/markdown" ;;
++esac
+ log "MIME type: $file_mt"
+ 
+ # Cache key: CRC_BYTECOUNT_filename.pdf
+@@ -182,16 +185,15 @@
+ 			;;
+ 		esac
+ 		;;
+-	# file(1) sometimes reports markdown/typst as C, ObjC, Python, or text/markdown
++	"text/markdown")
++		file_converter="$MD_CMD"
++		;;
++	# file(1) sometimes reports typst as C, ObjC, or Python
+ 	"text/plain" | \
+ 		"text/x-c" | \
+ 		"text/x-objective-c" | \
+-		"text/x-script.python" | \
+-		"text/markdown")
+-		case "$file" in
+-		*.md)
+-			file_converter="$MD_CMD"
+-			;;
++	"text/x-script.python")
++		case "$file" in
+ 		*.typ)
+ 			file_converter="$TYPST_CMD"
+ 			;;

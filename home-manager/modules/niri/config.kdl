@@ -352,13 +352,12 @@ window-rule {
     open-floating true
 }
 
-// Keep the keystroke overlay compact and above tiled windows.
+// Open the terminal file chooser as a floating dialog.
 window-rule {
-    match app-id=r#"^one\.alynx\.showmethekey$"# title="^Floating Window - Show Me The Key$"
+    match app-id=r#"^termfilechooser$"#
     open-floating true
-    default-column-width { fixed 650; }
-    default-window-height { fixed 100; }
-    default-floating-position x=24 y=24 relative-to="bottom-right"
+    default-column-width { fixed 1100; }
+    default-window-height { fixed 700; }
 }
 
 // Hide password managers and Telegram from screencasts.
@@ -397,7 +396,7 @@ switch-events {
                     exit 0
                 fi
             done
-            exec systemctl suspend
+            exec noctalia msg session lock-and-suspend
         "#
     }
 }

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [
@@ -6,7 +6,6 @@
     ../modules/codex.nix
     ../modules/docs.nix
     ../modules/foot.nix
-    ../modules/lock.nix
     ../modules/mime.nix
     ../modules/niri/niri.nix
     ../modules/common.nix
@@ -33,7 +32,10 @@
     extensions = [ { id = "ddkjiahejlhfcafbddmgiahcphecmpfh"; } ];
   };
 
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "anydesk";
+
   home.packages = with pkgs; [
+    anydesk
     imv
     kdePackages.kdenlive
     mpv

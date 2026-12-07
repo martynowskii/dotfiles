@@ -1,7 +1,7 @@
-# Siemens NX 10: сервер лицензий, сам NX и две команды запуска.
+# Siemens NX 10: сервер лицензий, пакет и команда запуска.
 #
-# Пакеты лежат вне репозитория, в ~/Documents/univer/Siemens-tmp — рядом с ними
-# ~13 ГБ носителя. Зачем NX вообще нужна прослойка — README.md.
+# Пакеты лежат вне репозитория, в ~/Documents/univer/Siemens-private — рядом с ними
+# ~13 ГБ носителя.
 { config, lib, pkgs, ... }:
 
 let
@@ -12,8 +12,8 @@ let
     licenseServer = "${toString config.services.splmLicenseServer.port}@localhost";
   };
 
-  inherit (import ./session.nix { inherit pkgs nx; }) session dumpWindows;
-  launchers = import ./launchers.nix { inherit lib pkgs nx session; };
+  session = import ./session.nix { inherit pkgs nx; };
+  launcher = import ./launchers.nix { inherit lib pkgs nx session; };
 in
 {
   imports = [ (siemensDir + "/nix-license-server/license-server-module.nix") ];
@@ -34,8 +34,6 @@ in
       pathsToLink = [ "/share" ];
     })
 
-    launchers.rootful
-    launchers.gamescope
-    dumpWindows
+    launcher
   ];
 }

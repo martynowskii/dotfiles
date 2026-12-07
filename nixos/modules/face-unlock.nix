@@ -2,6 +2,11 @@
 
 let
   irCamera = config.machine.irCamera;
+  emptyInput = pkgs.runCommandCC "pam-empty-input" { buildInputs = [ pkgs.pam ]; } ''
+    mkdir -p "$out/lib/security"
+    $CC -shared -fPIC -Wl,-z,defs -o "$out/lib/security/pam_empty_input.so" ${./pam-empty-input.c} -lpam
+  '';
+  unixOrder = config.security.pam.services.login.rules.auth.unix.order;
 in
 {
   # Без эмиттера ИК-сенсор отдаёт ровно нули. Его настройку нужно один раз
@@ -33,7 +38,16 @@ in
   # pam_unix. Пустить на экран входа лицо — значит оставить кейринг закрытым.
   security.pam.services.greetd.howdy.enable = false;
 
-  # Введённый пароль проверяется сразу, лицо — только на пустой Enter.
-  security.pam.services.swaylock.rules.auth.howdy.order =
-    config.security.pam.services.swaylock.rules.auth.unix.order + 10;
+  security.pam.services.login = {
+    allowNullPassword = lib.mkForce false;
+    rules.auth = {
+      empty-input = {
+        order = unixOrder + 5;
+        control = "requisite";
+        modulePath = "${emptyInput}/lib/security/pam_empty_input.so";
+      };
+      howdy.order = unixOrder + 10;
+    };
+  };
+  security.pam.services.polkit-1.howdy.enable = false;
 }

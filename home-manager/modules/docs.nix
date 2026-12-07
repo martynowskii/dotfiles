@@ -1,14 +1,12 @@
-# Чтение документов: zaread рендерит их в PDF силами LibreOffice и
-# открывает в zathura.
+# Офисный пакет и инструменты для чтения документов.
 { pkgs, ... }:
 
 {
-  # zaread собирается в apps/, здесь только подключение — как у pa9 и
-  # siemens-nx. Чем открывать .docx по двойному щелчку, решает mime.nix:
-  # это свойство машины, а не программы.
+  # zaread подключает свой конвертер LibreOffice в apps/zaread.
+  # Приложения по умолчанию задаёт mime.nix.
   home.packages = with pkgs; [
     (callPackage ../../apps/zaread { })
-    libreoffice-still  # им zaread и конвертирует; заодно доступен сам
+    onlyoffice-desktopeditors
     antiword           # .doc  -> текст
     pandoc             # .docx -> plain/markdown/latex
     zathura            # pdf, ps, djvu, epub, cbz + картинки

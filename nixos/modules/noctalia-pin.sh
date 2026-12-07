@@ -1,22 +1,30 @@
 #!/usr/bin/env bash
-# Обновляет noctalia-pin.json до последнего стабильного релиза Noctalia.
+# Refresh the stable release pin before nixos-rebuild reads it.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+pin=$(realpath -- "${1:-$(dirname -- "$0")/noctalia-pin.json}")
+# pkexec starts in /root, and runuser keeps that directory after dropping privileges.
+cd -- "$(dirname -- "$pin")"
 
-tag=$(curl -fsSL "https://api.github.com/repos/noctalia-dev/noctalia/releases" \
-  | jq -r 'map(select(.draft == false and .prerelease == false)) | .[0].tag_name')
+tag=$(curl --connect-timeout 2 --max-time 5 -fsSL \
+  https://api.github.com/repos/noctalia-dev/noctalia/releases/latest \
+  | jq -er '.tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))')
 
-[ -n "$tag" ] && [ "$tag" != "null" ] || { echo "не удалось получить тег релиза" >&2; exit 1; }
-
-current=$(jq -r .tag noctalia-pin.json)
+current=$(jq -er '.tag' "$pin")
 if [ "$tag" = "$current" ]; then
   echo "уже на $tag"
   exit 0
 fi
 
-sha=$(nix-prefetch-url --unpack --type sha256 \
-  "https://github.com/noctalia-dev/noctalia/archive/refs/tags/$tag.tar.gz" 2>/dev/null | tail -1)
+# Only download the source archive when there is a newer release.
+sha=$(timeout --kill-after=2s 30s nix-prefetch-url --unpack --type sha256 \
+  "https://github.com/noctalia-dev/noctalia/archive/refs/tags/$tag.tar.gz")
+[[ "$sha" =~ ^[0123456789abcdfghijklmnpqrsvwxyz]{52}$ ]]
 
-jq -n --arg tag "$tag" --arg sha256 "$sha" '{tag: $tag, sha256: $sha256}' > noctalia-pin.json
+# Publish the tag and hash together so an interrupted update leaves a valid pin.
+next_pin=$(mktemp "$pin.XXXXXX")
+trap 'rm -f -- "$next_pin"' EXIT
+jq -n --arg tag "$tag" --arg sha256 "$sha" '{tag: $tag, sha256: $sha256}' > "$next_pin"
+chmod --reference="$pin" "$next_pin"
+mv -f -- "$next_pin" "$pin"
 echo "$current -> $tag"

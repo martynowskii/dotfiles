@@ -15,7 +15,7 @@ layout {
 
     tab-indicator {
         active-color   "#d5aca9"
-        inactive-color "#933f39"
+        inactive-color "#524749"
         urgent-color   "#b38d97"
     }
 

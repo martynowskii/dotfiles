@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   # footclient, а не foot: сервер уже запущен (programs.foot.server).
@@ -13,14 +13,14 @@ let
     multiple="$1"; directory="$2"; save="$3"; path="$4"; out="$5"
 
     if [ "$directory" = "1" ]; then
-      ${term} --title=termfilechooser \
+      ${term} --app-id=termfilechooser --title=termfilechooser \
         ${yazi} --chooser-file="$out" --cwd-file="$out.1" "$path"
       if [ ! -s "$out" ] && [ -s "$out.1" ]; then
         cat "$out.1" > "$out"
       fi
       rm -f "$out.1"
     else
-      ${term} --title=termfilechooser \
+      ${term} --app-id=termfilechooser --title=termfilechooser \
         ${yazi} --chooser-file="$out" "$path"
     fi
   '';
@@ -93,9 +93,10 @@ in
   xdg.configFile."xdg-desktop-portal-termfilechooser/config".text = ''
     [filechooser]
     cmd=${chooser}
-    default_dir=$HOME
+    default_dir=${config.home.homeDirectory}/Downloads
     open_mode=suggested
-    save_mode=suggested
+    ; The portal creates a save placeholder before Yazi opens. Start in a writable directory.
+    save_mode=default
   '';
 
   # Это же имя регистрирует nautilus (его .service лежит внутри пакета,

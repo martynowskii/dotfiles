@@ -37,6 +37,7 @@
 
   home.packages = with pkgs; [
     bat
+    ripgrep
     tree
     unzip
   ];

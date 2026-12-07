@@ -40,6 +40,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [ makeWrapper ];
+  patches = [ ./markdown.patch ];
 
   # Первая цель в Makefile — install с DEST=/usr, так что безцелевой make
   # из стандартной сборки лезет мимо store.
