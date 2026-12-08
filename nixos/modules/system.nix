@@ -51,6 +51,7 @@
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.arthr = {
     isNormalUser = true;
+    shell = pkgs.zsh;
     extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
   };
 
