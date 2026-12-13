@@ -284,10 +284,14 @@ binds {
     // Mod+Space       { switch-layout "next"; }
     // Mod+Shift+Space { switch-layout "prev"; }
 
-    // Copy the focused monitor or window, or select a region to save to disk.
-    Print     { screenshot-screen write-to-disk=false show-pointer=false; }
-    Alt+Print { screenshot-window write-to-disk=false; }
-    Mod+Print { screenshot show-pointer=false; }
+    // Copy a screenshot. Hold Shift to also save it in Pictures/Screenshots.
+    Print           { screenshot-screen write-to-disk=false show-pointer=false; }
+    Shift+Print     { screenshot-screen show-pointer=false; }
+    Alt+Print       { screenshot-window write-to-disk=false; }
+    Alt+Shift+Print { screenshot-window; }
+    // The interactive picker has no write-to-disk switch, so discard its file output.
+    Mod+Print       { spawn "niri" "msg" "action" "screenshot" "--show-pointer=false" "--path" "/dev/null"; }
+    Mod+Shift+Print { screenshot show-pointer=false; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here
