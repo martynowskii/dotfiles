@@ -1,5 +1,5 @@
 approval_policy = "on-request"
-approvals_reviewer = "user"
+approvals_reviewer = "auto_review"
 default_permissions = "default"
 
 model = "gpt-6.2-astra"
@@ -7,11 +7,11 @@ model_reasoning_effort = "medium"
 service_tier = "default"
 
 [tui]
-status_line = ["model-with-reasoning", "context-used", "weekly-limit", "current-dir", "approval-mode", "codex-version"]
+status_line = ["model-with-reasoning", "context-used", "weekly-limit", "thread-name", "current-dir", "approval-mode", "codex-version"]
 status_line_use_colors = true
 sidebar_width_percent = 37
 agents_overview_grouping = "status"
-vim_mode_default = true
+vim_mode_default = false
 theme = "base16-ocean-dark"
 
 [features]

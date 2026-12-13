@@ -6,10 +6,11 @@ let
   ) {};
 in
 {
-  home.packages = [ unstable.codex pkgs.bash pkgs.jq pkgs.git pkgs.gnugrep pkgs.coreutils ];
+  home.packages = [ unstable.codex pkgs.bash pkgs.jq pkgs.git pkgs.gnugrep pkgs.coreutils ]
+    ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
 
   home.activation.codexConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${lib.getExe pkgs.rsync} -rlpc --chmod=u=rwX,go= \
-      ${../../agent}/ "${config.home.homeDirectory}/.codex/"
+      ${../../agents}/ "${config.home.homeDirectory}/.codex/"
   '';
 }
