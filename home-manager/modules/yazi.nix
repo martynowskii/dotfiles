@@ -125,11 +125,11 @@ in
         edit = [ (terminalOpener "Neovim" "nvim -- %s") ];
         markdown = [
           (terminalOpener "Vim" "vim -- %s")
-          (terminalOpener "Glow" "${pkgs.glow}/bin/glow -p -- %s1")
         ] ++ lib.optionals linux [
-          { desc = "Zathura (PDF)"; run = "zaread %s1"; orphan = true; }
-          { desc = "ONLYOFFICE"; run = "onlyoffice-desktopeditors %s"; orphan = true; }
           { desc = "Chromium (HTML)"; run = "${markdownBrowser} %s1"; orphan = true; }
+        ];
+        chromium = lib.mkIf linux [
+          { desc = "Chromium"; run = "chromium -- %s"; orphan = true; }
         ];
       };
 
@@ -143,8 +143,10 @@ in
         }
       ];
       open.prepend_rules = [
-        { url = "*.{md,markdown}"; use = [ "edit" "markdown" "reveal" ]; }
+        { url = "*.{md,markdown}"; use = [ "edit" "markdown" ]; }
         { url = "*.zip"; use = [ "extract" "reveal" ]; }
+      ] ++ lib.optionals linux [
+        { url = "*.{htm,html}"; use = [ "edit" "chromium" "reveal" ]; }
       ];
     };
 
