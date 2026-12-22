@@ -33,14 +33,15 @@ zle -N edit-command-line
 bindkey -M viins '^X^E' edit-command-line
 bindkey -M vicmd '^X^E' edit-command-line
 
-# Форма курсора: линия в insert, блок в command.
+# В режиме замены ZLE использует ту же раскладку, что и при вставке.
 # add-zle-hook-widget, а не zle -N zle-keymap-select — иначе
 # перетрём хук p10k и сломаем индикатор NORMAL.
 autoload -Uz add-zle-hook-widget
 _cursor_for_keymap() {
-  case ${KEYMAP:-viins} in
-    vicmd) print -n '\e[2 q' ;;
-    *)     print -n '\e[6 q' ;;
+  case "$KEYMAP:$ZLE_STATE" in
+    vicmd:*)      print -n '\e[2 q' ;;
+    *:*overwrite*) print -n '\e[4 q' ;;
+    *)            print -n '\e[6 q' ;;
   esac
 }
 zle -N _cursor_for_keymap
