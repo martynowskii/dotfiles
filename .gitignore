@@ -20,4 +20,8 @@ __pycache__/
 # Локальная копия лицензии Siemens
 license.lic
 
+# метаинфа macos finder
 .DS_Store
+
+# лог неовим
+.nvimlog
